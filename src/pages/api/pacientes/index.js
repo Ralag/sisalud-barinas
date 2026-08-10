@@ -73,6 +73,10 @@ export default apiHandler({
 
         // Clean up virtual fields that don't exist in the database table
         delete patientData.parent_cedula;
+        delete patientData.cedula_prefix;
+        delete patientData.cedula_number;
+        delete patientData.parent_cedula_prefix;
+        delete patientData.parent_cedula_number;
 
         // Format JSON arrays (allergies, chronic_conditions, etc)
         const jsonFields = ['allergies', 'chronic_conditions', 'disabilities', 'surgeries', 'implants', 'family_history'];

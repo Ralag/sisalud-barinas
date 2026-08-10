@@ -16,6 +16,7 @@ export default function Header({ user, profile }) {
                 <nav className={`header-nav ${menuOpen ? 'header-nav--open' : ''}`}>
                     <Link href="/" className="header-nav-link">Inicio</Link>
                     <Link href="/pacientes/registrar" className="header-nav-link">Registrar Paciente</Link>
+                    <Link href="/seguimiento" className="header-nav-link">Control y Seguimiento</Link>
                     {profile?.role === 'admin' && (
                         <Link href="/admin" className="header-nav-link">Admin</Link>
                     )}

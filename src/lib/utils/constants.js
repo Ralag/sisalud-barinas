@@ -1,6 +1,6 @@
 export const ROLES = {
     ADMIN: 'admin',
-    MEDICO: 'medico',
+    MEDICO: 'medico_tratante',
     ENFERMERO: 'enfermero',
     RECEPCION: 'recepcion'
 };

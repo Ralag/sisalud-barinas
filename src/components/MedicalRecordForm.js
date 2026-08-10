@@ -41,8 +41,9 @@ export default function MedicalRecordForm({ patient, profile }) {
         diagnosis_type: 'confirmado',
         // Referral
         referral_required: false,
+        to_center_id: '',
         referral_specialty: '',
-        referral_urgency: 'electiva',
+        referral_urgency: 'rutina',
         // Treatment
         treatment: '',
         observations: '',
@@ -326,17 +327,26 @@ export default function MedicalRecordForm({ patient, profile }) {
                 </div>
 
                 {formData.referral_required && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-orange-50/50 p-6 rounded-2xl border border-orange-100 animate-fade-in">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-orange-50/50 p-6 rounded-2xl border border-orange-100 animate-fade-in mt-6">
+                        <div className="md:col-span-2">
+                            <label className={labelClass}>Centro de Salud Destino *</label>
+                            <select name="to_center_id" value={formData.to_center_id} onChange={handleChange} className={inputClass} required={formData.referral_required}>
+                                <option value="">Seleccione un centro...</option>
+                                {centers.map(c => (
+                                    <option key={c.id} value={c.id}>{c.name} ({c.center_type} - {c.municipality})</option>
+                                ))}
+                            </select>
+                        </div>
                         <div>
-                            <label className={labelClass}>Especialidad de Destino</label>
-                            <input type="text" name="referral_specialty" value={formData.referral_specialty} onChange={handleChange} className={inputClass} placeholder="Ej: Cardiología, Endocrinología, Cirugía..." />
+                            <label className={labelClass}>Especialidad de Destino *</label>
+                            <input type="text" name="referral_specialty" value={formData.referral_specialty} onChange={handleChange} className={inputClass} placeholder="Ej: Cardiología, Endocrinología..." required={formData.referral_required} />
                         </div>
                         <div>
                             <label className={labelClass}>Urgencia de la Referencia</label>
                             <select name="referral_urgency" value={formData.referral_urgency} onChange={handleChange} className={inputClass}>
-                                <option value="electiva">🟢 Electiva (Programable)</option>
+                                <option value="rutina">🟢 Rutina (Programable)</option>
                                 <option value="prioritaria">🟡 Prioritaria (Dentro de 72h)</option>
-                                <option value="urgente">🔴 Urgente (Inmediata)</option>
+                                <option value="emergencia">🔴 Emergencia (Inmediata)</option>
                             </select>
                         </div>
                     </div>

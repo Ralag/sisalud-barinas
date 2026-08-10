@@ -107,6 +107,34 @@ export default apiHandler({
             }
         }
 
+        // Step 3: Insert Referral if requested
+        if (recordData.referral_required && body.to_center_id) {
+            if (!recordData.referral_specialty) {
+                return res.status(400).json({ error: 'La especialidad de destino es obligatoria al referir' });
+            }
+            
+            const referralData = {
+                patient_id: recordData.patient_id,
+                from_center_id: profile.health_center_id,
+                to_center_id: body.to_center_id,
+                referring_user_id: user.id,
+                medical_record_id: newRecord.id,
+                reason: recordData.reason,
+                specialty_requested: recordData.referral_specialty,
+                urgency: recordData.referral_urgency || 'rutina',
+                status: 'pendiente',
+                notes: 'Referencia generada automáticamente desde consulta médica.'
+            };
+
+            const { error: refError } = await supabase
+                .from('referrals')
+                .insert([referralData]);
+
+            if (refError) {
+                console.error('Error inserting referral:', refError);
+            }
+        }
+
         // Content-Type based response
         const isForm = req.headers['content-type']?.includes('application/x-www-form-urlencoded');
         if (isForm) {

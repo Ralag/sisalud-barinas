@@ -144,10 +144,22 @@ export default function PatientProfile({ patient, parent, records = [] }) {
                                     </h3>
                                     {conditions.length > 0 ? (
                                         <ul className="space-y-3">
-                                            {conditions.map(c => (
-                                                <li key={c} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-100 shadow-sm">
-                                                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                                                    <span className="text-gray-700 font-semibold text-sm">{c}</span>
+                                            {conditions.map((c, idx) => (
+                                                <li key={idx} className="p-3 bg-white rounded-xl border border-gray-100 shadow-sm">
+                                                    {typeof c === 'object' ? (
+                                                        <div>
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded text-xs">{c.code || 'S/C'}</span>
+                                                                <span className="text-gray-800 font-bold text-sm">{c.description}</span>
+                                                            </div>
+                                                            {c.category_desc && <p className="text-xs text-gray-500 mt-1 ml-1">{c.category_desc}</p>}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="w-2 h-2 rounded-full bg-primary"></div>
+                                                            <span className="text-gray-700 font-semibold text-sm">{c}</span>
+                                                        </div>
+                                                    )}
                                                 </li>
                                             ))}
                                         </ul>
@@ -366,14 +378,38 @@ export default function PatientProfile({ patient, parent, records = [] }) {
                     </div>
 
                     <div className={activeTab === 'consultas' ? 'block' : 'hidden'}>
+                        <div className="mb-6 flex justify-between items-center bg-blue-50 p-6 rounded-3xl border border-blue-100">
+                            <div>
+                                <h3 className="font-extrabold text-xl text-blue-900">Control y Seguimiento</h3>
+                                <p className="text-sm text-blue-700">Registra un nuevo avance clínico o revisa el historial.</p>
+                            </div>
+                            <Link href={`/pacientes/${patient.cedula}/avance`} className="btn bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-[0_4px_14px_rgba(37,99,235,0.3)]">
+                                📝 Añadir Avance
+                            </Link>
+                        </div>
                         {records.length === 0 ? (
                             <div className="p-16 text-center text-gray-400"><p className="font-bold text-lg">No hay eventos registrados.</p></div>
                         ) : (
                             <div className="space-y-4">
                                 {records.map(r => (
-                                    <div key={r.id} className="p-6 bg-white border border-gray-100 rounded-2xl shadow-sm flex justify-between items-center">
-                                        <div><p className="font-bold text-lg text-gray-800">{r.diagnosis}</p><p className="text-sm text-gray-500">{formatDate(r.created_at)}</p></div>
-                                        <Link href={`/consultas/${r.id}`} className="btn btn-primary btn-sm">Ver Detalle</Link>
+                                    <div key={r.id} className={`p-6 bg-white border ${r.record_type === 'control' ? 'border-blue-200 border-l-4 border-l-blue-500' : 'border-gray-100'} rounded-2xl shadow-sm flex flex-col md:flex-row md:justify-between md:items-center gap-4`}>
+                                        <div>
+                                            <div className="flex items-center gap-2 mb-1">
+                                                {r.record_type === 'control' ? (
+                                                    <span className="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Avance Clínico</span>
+                                                ) : (
+                                                    <span className="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Consulta Inicial</span>
+                                                )}
+                                                <span className="text-xs text-gray-500 font-medium">📍 {r.health_centers?.name || 'Centro Desconocido'}</span>
+                                            </div>
+                                            <p className="font-bold text-lg text-gray-800">
+                                                {r.diagnosis} {r.diagnosis_code && <span className="text-sm font-mono text-gray-500 font-normal">({r.diagnosis_code})</span>}
+                                            </p>
+                                            <p className="text-sm text-gray-500">{formatDate(r.created_at)}</p>
+                                        </div>
+                                        <Link href={`/consultas/${r.id}`} className={`btn ${r.record_type === 'control' ? 'bg-blue-50 text-blue-700 hover:bg-blue-100' : 'btn-primary'} btn-sm whitespace-nowrap`}>
+                                            Ver Detalle
+                                        </Link>
                                     </div>
                                 ))}
                             </div>

@@ -3,6 +3,7 @@ import Layout from '@/components/Layout';
 import { withAuth } from '@/lib/utils/withAuth';
 import { ROLES, GENDERS, BLOOD_TYPES } from '@/lib/utils/constants';
 import { useRouter } from 'next/router';
+import ICD10SearchInput from '@/components/ICD10SearchInput';
 
 // Constants for Selection Cards
 const COMMON_ALLERGIES = ['Penicilina', 'AINEs', 'Sulfamidas', 'Látex', 'Maní', 'Mariscos', 'Polvo/Ácaros'];
@@ -587,15 +588,40 @@ export default function RegistrarPaciente({ user, profile, initialCedula, error,
                                 <input type="text" name="other_allergies" value={formData.other_allergies} onChange={handleInputChange} className={inputClass} placeholder="Otras alergias (separadas por coma)..." />
                             </div>
 
-                            {/* Patologías Crónicas */}
+                            {/* Patologías Crónicas (CIE-10 Integrado) */}
                             <div>
-                                <h3 className="font-extrabold text-gray-800 mb-4 border-b pb-2">Patologías Crónicas Permanentes</h3>
-                                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
-                                    {COMMON_CONDITIONS.map(cond => (
-                                        <SelectionCard key={cond} label={cond} value={cond} isSelected={formData.chronic_conditions.includes(cond)} onChange={(e) => handleArrayCheckbox(e, 'chronic_conditions')} />
-                                    ))}
-                                </div>
-                                <input type="text" name="other_conditions" value={formData.other_conditions} onChange={handleInputChange} className={inputClass} placeholder="Otras enfermedades (separadas por coma)..." />
+                                <h3 className="font-extrabold text-gray-800 mb-4 border-b pb-2">Patologías Crónicas Permanentes (Base Clínica CIE-10)</h3>
+                                <p className="text-sm text-gray-500 mb-4">Busque y seleccione las enfermedades crónicas del paciente. Esta información es fundamental para los reportes EPI-12 y EPI-15.</p>
+                                
+                                <ICD10SearchInput 
+                                    onSelect={(code) => {
+                                        if (!formData.chronic_conditions.find(c => c.code === code.code)) {
+                                            setFormData({...formData, chronic_conditions: [...formData.chronic_conditions, code]});
+                                        }
+                                    }} 
+                                />
+                                
+                                {formData.chronic_conditions.length > 0 && (
+                                    <div className="mt-4 space-y-2">
+                                        {formData.chronic_conditions.map(cond => (
+                                            <div key={cond.code || cond} className="flex justify-between items-center p-3 bg-blue-50 border border-blue-100 rounded-xl">
+                                                <div>
+                                                    <span className="font-bold text-blue-900 mr-2">{cond.code || 'S/C'}</span>
+                                                    <span className="text-blue-800">{cond.description || cond}</span>
+                                                    {cond.category_desc && <span className="block text-xs text-blue-600 mt-1">{cond.category_desc}</span>}
+                                                </div>
+                                                <button type="button" onClick={() => {
+                                                    setFormData({
+                                                        ...formData, 
+                                                        chronic_conditions: formData.chronic_conditions.filter(c => (c.code || c) !== (cond.code || cond))
+                                                    });
+                                                }} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors">
+                                                    ❌
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
 
                             {/* Quirúrgicos */}
