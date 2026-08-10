@@ -1,4 +1,3 @@
-import Head from 'next/head';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
 import MedicalRecordView from '@/components/MedicalRecordView';
@@ -25,19 +24,15 @@ export default function VerConsulta({ user, profile, record, error }) {
 
     return (
         <Layout user={user} profile={profile} title={`Consulta de ${record.patients?.first_name} - SISALUD`}>
-            <div className="mb-4">
-                <Link href={`/pacientes/${record.patients?.cedula}`} className="btn btn-secondary">
-                    &larr; Volver al Perfil del Paciente
-                </Link>
-            </div>
-            
-            <div className="mb-4 text-center">
-                <span className="badge badge-warning" style={{ fontSize: '1.2rem', padding: '0.5rem 1rem' }}>
-                    REGISTRO MÉDICO INMUTABLE
-                </span>
-            </div>
+            <div className="max-w-5xl mx-auto mb-16">
+                <div className="mb-6">
+                    <Link href={`/pacientes/${record.patients?.cedula}`} className="btn btn-secondary inline-flex items-center gap-2">
+                        ← Volver al Perfil del Paciente
+                    </Link>
+                </div>
 
-            <MedicalRecordView record={record} />
+                <MedicalRecordView record={record} />
+            </div>
         </Layout>
     );
 }
@@ -46,7 +41,18 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
     const { id } = context.params;
 
     try {
-        const record = await medicalRecordService.getById(supabase, id);
+        const { data: record, error } = await supabase
+            .from('medical_records')
+            .select(`
+                *,
+                patients (*),
+                user_profiles (id, full_name, first_name, last_name),
+                health_centers (id, name)
+            `)
+            .eq('id', id)
+            .single();
+
+        if (error) throw error;
         
         return {
             props: {
@@ -61,7 +67,7 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
                 user,
                 profile,
                 record: null,
-                error: err.message
+                error: err.message || 'Consulta no encontrada'
             }
         };
     }

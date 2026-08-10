@@ -1,4 +1,3 @@
-import Head from 'next/head';
 import Layout from '@/components/Layout';
 import MedicalRecordForm from '@/components/MedicalRecordForm';
 import AlertMessage from '@/components/AlertMessage';
@@ -25,20 +24,34 @@ export default function NuevaConsulta({ user, profile, patient, error }) {
 
     return (
         <Layout user={user} profile={profile} title="Nueva Consulta - SISALUD">
-            <div className="card mb-4 bg-gray-50">
-                <div className="card-body">
-                    <h3 className="mb-2">Resumen del Paciente</h3>
-                    <p><strong>Paciente:</strong> {patient.first_name} {patient.last_name}</p>
-                    <p><strong>Cédula:</strong> {patient.cedula}</p>
-                    {patient.allergies && patient.allergies.length > 0 && (
-                        <p className="text-danger mt-2">
-                            <strong>¡ALERGIAS!:</strong> {patient.allergies.join(', ')}
-                        </p>
-                    )}
+            <div className="max-w-5xl mx-auto mb-16">
+                {/* Cabecera del Paciente */}
+                <div className="bg-gradient-to-r from-primary to-primary-light rounded-3xl p-6 mb-8 text-white shadow-xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2"></div>
+                    <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                            <div className="w-16 h-16 rounded-2xl bg-white/90 flex items-center justify-center text-2xl font-extrabold text-primary">
+                                {patient.first_name.charAt(0)}{patient.last_name.charAt(0)}
+                            </div>
+                            <div>
+                                <h1 className="text-2xl font-extrabold tracking-tight">Nueva Consulta Médica</h1>
+                                <p className="text-blue-100 font-medium">{patient.first_name} {patient.last_name} — {patient.cedula}</p>
+                            </div>
+                        </div>
+                        {patient.allergies && patient.allergies.length > 0 && (
+                            <div className="bg-red-500/90 backdrop-blur-md border border-red-400/50 rounded-2xl px-4 py-3 flex items-center gap-2 shadow-lg">
+                                <span className="text-xl">⚠️</span>
+                                <div>
+                                    <p className="text-[10px] uppercase font-extrabold tracking-wider text-red-100">Alergias</p>
+                                    <p className="font-bold text-sm">{patient.allergies.join(', ')}</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </div>
-            </div>
 
-            <MedicalRecordForm patientId={patient.id} />
+                <MedicalRecordForm patient={patient} profile={profile} />
+            </div>
         </Layout>
     );
 }

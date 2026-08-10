@@ -6,6 +6,7 @@ import { ROLES } from '@/lib/utils/constants';
 import UserManagement from '@/components/admin/UserManagement';
 import AuditLogs from '@/components/admin/AuditLogs';
 import CenterManagement from '@/components/admin/CenterManagement';
+import PatientManagement from '@/components/admin/PatientManagement';
 
 export default function AdminDashboard({ user, profile }) {
     const [activeTab, setActiveTab] = useState('users');
@@ -32,10 +33,10 @@ export default function AdminDashboard({ user, profile }) {
                         Centros de Salud
                     </button>
                     <button 
-                        className={`tab-btn pb-2 px-4 font-bold ${activeTab === 'audit' ? 'border-b-2 border-primary text-primary' : 'text-secondary'}`}
-                        onClick={() => setActiveTab('audit')}
+                        className={`tab-btn pb-2 px-4 font-bold flex items-center gap-2 ${activeTab === 'patients' ? 'border-b-2 border-primary text-primary' : 'text-secondary'}`}
+                        onClick={() => setActiveTab('patients')}
                     >
-                        Registros de Auditoría
+                        <span>👥</span> Pacientes
                     </button>
                 </div>
 
@@ -43,6 +44,7 @@ export default function AdminDashboard({ user, profile }) {
                     {activeTab === 'users' && <UserManagement profile={profile} />}
                     {activeTab === 'centers' && <CenterManagement />}
                     {activeTab === 'audit' && <AuditLogs />}
+                    {activeTab === 'patients' && <PatientManagement />}
                 </div>
             </div>
         </Layout>
