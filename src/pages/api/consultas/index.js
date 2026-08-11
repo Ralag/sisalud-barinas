@@ -1,6 +1,7 @@
 import { apiHandler } from '@/lib/utils/apiHandler';
 import * as medicalRecordService from '@/lib/services/medicalRecordService';
 import { ROLES } from '@/lib/utils/constants';
+import { logger } from '@/lib/utils/logger';
 
 export const config = {
     api: { bodyParser: true }
@@ -80,7 +81,7 @@ export default apiHandler({
             .single();
 
         if (recordError) {
-            console.error('Error creating medical record:', recordError);
+            logger.error('Error creating medical record:', recordError);
             throw new Error(recordError.message || 'Error al crear el registro médico');
         }
 
@@ -101,7 +102,7 @@ export default apiHandler({
                 .insert(diagnosisRows);
 
             if (dxError) {
-                console.error('Error inserting consultation diagnoses:', dxError);
+                logger.error('Error inserting consultation diagnoses:', dxError);
                 // Don't fail the whole request — the record was already created
                 // Just log the error
             }
@@ -131,7 +132,7 @@ export default apiHandler({
                 .insert([referralData]);
 
             if (refError) {
-                console.error('Error inserting referral:', refError);
+                logger.error('Error inserting referral:', refError);
             }
         }
 

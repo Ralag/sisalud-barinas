@@ -28,7 +28,7 @@ export const RECORD_TYPE_LABELS = {
 
 export const ROLE_LABELS = {
     admin: 'Administrador',
-    medico: 'Médico',
+    medico_tratante: 'Médico Tratante',
     enfermero: 'Enfermero/a',
     recepcion: 'Recepción'
 };

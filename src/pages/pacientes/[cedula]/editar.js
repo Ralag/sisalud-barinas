@@ -3,7 +3,8 @@ import Layout from '@/components/Layout';
 import { withAuth } from '@/lib/utils/withAuth';
 import { ROLES, GENDERS, BLOOD_TYPES } from '@/lib/utils/constants';
 import { useRouter } from 'next/router';
-import ICD10SearchInput from '@/components/ICD10SearchInput';
+import ICDSearch from '@/components/ICDSearch';
+import { logger } from '@/lib/utils/logger';
 
 // Constants for Selection Cards
 const COMMON_ALLERGIES = ['Penicilina', 'AINEs', 'Sulfamidas', 'Látex', 'Maní', 'Mariscos', 'Polvo/Ácaros'];
@@ -262,7 +263,7 @@ export default function EditarPaciente({ user, profile, patient, error, centers,
                 </div>
 
                 {/* Formulario Principal */}
-                <form onSubmit={handleSubmit} className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden p-8 md:p-12 relative min-h-[600px]">
+                <form onSubmit={handleSubmit} className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-visible p-8 md:p-12 relative min-h-[600px]">
                     
                     {submitError && (
                         <div className="alert alert-error mb-8">
@@ -565,10 +566,12 @@ export default function EditarPaciente({ user, profile, patient, error, centers,
 
                             {/* Patologías Crónicas (CIE-10 Integrado) */}
                             <div>
-                                <h3 className="font-extrabold text-gray-800 mb-4 border-b pb-2">Patologías Crónicas Permanentes (Base Clínica CIE-10)</h3>
-                                <p className="text-sm text-gray-500 mb-4">Busque y seleccione las enfermedades crónicas del paciente. Esta información es fundamental para los reportes EPI-12 y EPI-15.</p>
+                                <h3 className="font-extrabold text-gray-800 mb-4 border-b pb-2">Patologías Crónicas Permanentes (Base Clínica CIE-{profile?.preferred_icd_version || '10'})</h3>
+                                <p className="text-sm text-gray-500 mb-4">Busque y seleccione las enfermedades crónicas del paciente. Esta información es fundamental para los reportes epidemiológicos.</p>
                                 
-                                <ICD10SearchInput 
+                                <ICDSearch 
+                                    version={profile?.preferred_icd_version || '10'}
+                                    disabledCodes={formData.chronic_conditions.map(c => c.code || c)}
                                     onSelect={(code) => {
                                         if (!formData.chronic_conditions.find(c => c.code === code.code)) {
                                             setFormData({...formData, chronic_conditions: [...formData.chronic_conditions, code]});
@@ -582,8 +585,8 @@ export default function EditarPaciente({ user, profile, patient, error, centers,
                                             <div key={cond.code || cond} className="flex justify-between items-center p-3 bg-blue-50 border border-blue-100 rounded-xl">
                                                 <div>
                                                     <span className="font-bold text-blue-900 mr-2">{cond.code || 'S/C'}</span>
-                                                    <span className="text-blue-800">{cond.description || cond}</span>
-                                                    {cond.category_desc && <span className="block text-xs text-blue-600 mt-1">{cond.category_desc}</span>}
+                                                    <span className="text-blue-800">{cond.description_es || cond.description || (typeof cond === 'string' ? cond : 'Sin descripción')}</span>
+                                                    {(cond.chapter_title || cond.category_desc) && <span className="block text-xs text-blue-600 mt-1">{cond.chapter_title || cond.category_desc}</span>}
                                                 </div>
                                                 <button type="button" onClick={() => {
                                                     setFormData({
@@ -838,7 +841,7 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
             return { notFound: true };
         }
     } catch (err) {
-        console.error("Error fetching patient for edit:", err);
+        logger.error("Error fetching patient for edit:", err);
         return { notFound: true };
     }
 
@@ -855,8 +858,9 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
         props: {
             user,
             profile,
+            patient,
             centers: centers || [],
-            doctors: doctors || [],
+            doctors: doctorsData || [],
             initialCedula: cedula || null
         }
     };

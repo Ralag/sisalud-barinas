@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-08-11T00:41:23.940Z",
+  "entries": [
+    "database-architect",
+    "docs",
+    "frontend-ui-engineering",
+    "nextjs-best-practices",
+    "nextjs-supabase-auth",
+    "supabase-postgres-best-practices",
+    "tailwind-design-system"
+  ]
+}

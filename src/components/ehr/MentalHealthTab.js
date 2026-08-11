@@ -1,5 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { logger } from '@/lib/utils/logger';
+
+const supabase = createBrowserSupabaseClient();
 
 export default function MentalHealthTab({ patientId }) {
   const [activeTab, setActiveTab] = useState('evaluaciones');
@@ -7,8 +10,6 @@ export default function MentalHealthTab({ patientId }) {
   const [advanceDirectives, setAdvanceDirectives] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  const supabase = createBrowserSupabaseClient();
 
   useEffect(() => {
     async function fetchData() {
@@ -40,14 +41,14 @@ export default function MentalHealthTab({ patientId }) {
         setMentalHealthRecords(mhData || []);
         setAdvanceDirectives(adData || []);
       } catch (err) {
-        console.error('Error fetching mental health tab data:', err);
+        logger.error('Error fetching mental health tab data:', err);
         setError('Error al cargar la información confidencial.');
       } finally {
         setLoading(false);
       }
     }
     fetchData();
-  }, [patientId, supabase]);
+  }, [patientId]);
 
   const getRecordTypeBadge = (type) => {
     const types = {
@@ -104,8 +105,8 @@ export default function MentalHealthTab({ patientId }) {
   }
 
   // Derived data
-  const generalEvaluations = mentalHealthRecords.filter(r => !['adiccion', 'rehabilitacion'].includes(r.record_type));
-  const addictionRecords = mentalHealthRecords.filter(r => ['adiccion', 'rehabilitacion'].includes(r.record_type));
+  const generalEvaluations = useMemo(() => mentalHealthRecords.filter(r => !['adiccion', 'rehabilitacion'].includes(r.record_type)), [mentalHealthRecords]);
+  const addictionRecords = useMemo(() => mentalHealthRecords.filter(r => ['adiccion', 'rehabilitacion'].includes(r.record_type)), [mentalHealthRecords]);
 
   return (
     <div className="mental-health-tab space-y-6">

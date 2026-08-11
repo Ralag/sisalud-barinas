@@ -4,6 +4,7 @@ import Layout from '@/components/Layout';
 import SearchBar from '@/components/SearchBar';
 import { withAuth } from '@/lib/utils/withAuth';
 import { ROLES } from '@/lib/utils/constants';
+import { logger } from '@/lib/utils/logger';
 
 export default function Dashboard({ user, profile, stats, recentConsultations }) {
     return (
@@ -102,35 +103,20 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
     };
 
     try {
-        // Fetch total patients
-        const { count: totalPatients } = await supabase
-            .from('patients')
-            .select('*', { count: 'exact', head: true });
-            
-        // Fetch patients today
-        const { count: patientsToday } = await supabase
-            .from('patients')
-            .select('*', { count: 'exact', head: true })
-            .gte('created_at', todayISO);
+        const [totalPatientsResult, patientsTodayResult, totalConsultationsResult, consultationsTodayResult] = await Promise.allSettled([
+            supabase.from('patients').select('*', { count: 'exact', head: true }),
+            supabase.from('patients').select('*', { count: 'exact', head: true }).gte('created_at', todayISO),
+            supabase.from('medical_records').select('*', { count: 'exact', head: true }),
+            supabase.from('medical_records').select('*', { count: 'exact', head: true }).gte('created_at', todayISO),
+        ]);
 
-        // Fetch total consultations
-        const { count: totalConsultations } = await supabase
-            .from('medical_records')
-            .select('*', { count: 'exact', head: true });
-
-        // Fetch consultations today
-        const { count: consultationsToday } = await supabase
-            .from('medical_records')
-            .select('*', { count: 'exact', head: true })
-            .gte('created_at', todayISO);
-
-        stats.totalPatients = totalPatients || 0;
-        stats.patientsToday = patientsToday || 0;
-        stats.totalConsultations = totalConsultations || 0;
-        stats.consultationsToday = consultationsToday || 0;
+        stats.totalPatients = totalPatientsResult.status === 'fulfilled' ? (totalPatientsResult.value.count || 0) : 0;
+        stats.patientsToday = patientsTodayResult.status === 'fulfilled' ? (patientsTodayResult.value.count || 0) : 0;
+        stats.totalConsultations = totalConsultationsResult.status === 'fulfilled' ? (totalConsultationsResult.value.count || 0) : 0;
+        stats.consultationsToday = consultationsTodayResult.status === 'fulfilled' ? (consultationsTodayResult.value.count || 0) : 0;
 
     } catch (e) {
-        console.error('Error fetching stats:', e);
+        logger.error('Error fetching stats:', e);
     }
 
     // Fetch recent consultations
@@ -146,7 +132,7 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
             recentConsultations = data;
         }
     } catch (e) {
-        console.error('Error fetching recent consultations:', e);
+        logger.error('Error fetching recent consultations:', e);
     }
 
     return {

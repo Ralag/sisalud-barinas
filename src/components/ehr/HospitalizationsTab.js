@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { logger } from '@/lib/utils/logger';
+
+const supabase = createBrowserSupabaseClient();
 
 export default function HospitalizationsTab({ patientId }) {
   const [activeTab, setActiveTab] = useState('hospitalizaciones');
@@ -11,8 +14,6 @@ export default function HospitalizationsTab({ patientId }) {
     notas: []
   });
   const [error, setError] = useState(null);
-  
-  const supabase = createBrowserSupabaseClient();
 
   useEffect(() => {
     if (!patientId) return;
@@ -92,7 +93,7 @@ export default function HospitalizationsTab({ patientId }) {
         });
 
       } catch (err) {
-        console.error("Error fetching category 6 data:", err);
+        logger.error("Error fetching category 6 data:", err);
         setError("Error al cargar los datos. Intente de nuevo.");
       } finally {
         setLoading(false);
@@ -100,7 +101,7 @@ export default function HospitalizationsTab({ patientId }) {
     };
 
     fetchData();
-  }, [patientId, supabase]);
+  }, [patientId]);
 
   const formatDate = (dateString) => {
     if (!dateString) return 'N/A';

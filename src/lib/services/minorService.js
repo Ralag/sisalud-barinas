@@ -1,4 +1,5 @@
 import { sanitize, sanitizeMinor } from './cedulaService';
+import { logger } from '@/lib/utils/logger';
 
 export async function generateMinorCedula(supabase, parentCedula) {
     const cleanParentCedula = sanitize(parentCedula);
@@ -62,7 +63,7 @@ export async function migrateId(supabase, patientId, newRawCedula, userId) {
         }]);
 
     if (logError) {
-        console.error('Error logging ID migration:', logError);
+        logger.error('Error logging ID migration:', logError);
     }
 
     return { success: true, data: updateData };

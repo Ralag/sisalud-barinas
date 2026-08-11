@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { logger } from '@/lib/utils/logger';
 
 export default function PatientManagement() {
     const [patients, setPatients] = useState([]);
@@ -20,7 +21,7 @@ export default function PatientManagement() {
                 setTotal(data.total);
             }
         } catch (error) {
-            console.error('Error fetching patients:', error);
+            logger.error('Error fetching patients:', error);
         } finally {
             setLoading(false);
         }

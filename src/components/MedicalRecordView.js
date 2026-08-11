@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
+const supabase = createBrowserSupabaseClient();
+
 function formatDate(dateString) {
     const d = new Date(dateString);
     return d.toLocaleString('es-VE', { 
@@ -79,7 +81,6 @@ export default function MedicalRecordView({ record }) {
         
         const fetchDiagnoses = async () => {
             try {
-                const supabase = createBrowserSupabaseClient();
                 const { data, error } = await supabase
                     .from('consultation_diagnoses')
                     .select('*')
@@ -91,7 +92,7 @@ export default function MedicalRecordView({ record }) {
                 }
             } catch (e) {
                 // Table might not exist yet — graceful fallback
-                console.log('consultation_diagnoses not available:', e.message);
+                console.warn('[MedicalRecordView] Diagnósticos codificados no disponibles:', e.message);
             }
         };
 

@@ -1,4 +1,5 @@
 import { apiHandler } from '@/lib/utils/apiHandler';
+import { logger } from '@/lib/utils/logger';
 
 export default apiHandler({
     GET: async (req, res, supabase) => {
@@ -55,7 +56,7 @@ export default apiHandler({
         }
 
         if (error) {
-            console.error('ICD-10 search error:', error);
+            logger.error('ICD-10 search error:', error);
             return res.status(500).json({ error: 'Error en búsqueda CIE-10' });
         }
 

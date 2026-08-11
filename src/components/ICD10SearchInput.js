@@ -1,14 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-
-// Debounce hook
-function useDebounce(value, delay) {
-    const [debouncedValue, setDebouncedValue] = useState(value);
-    useEffect(() => {
-        const handler = setTimeout(() => setDebouncedValue(value), delay);
-        return () => clearTimeout(handler);
-    }, [value, delay]);
-    return debouncedValue;
-}
+import ICDSearch from './ICDSearch';
 
 // Role colors and labels
 const ROLE_CONFIG = {
@@ -24,17 +15,8 @@ const TYPE_CONFIG = {
     diferencial: { label: 'Diferencial', bg: 'bg-sky-100',     text: 'text-sky-800',     border: 'border-sky-300' },
 };
 
-export default function ICD10SearchInput({ diagnoses = [], onChange }) {
-    const [searchQuery, setSearchQuery] = useState('');
-    const [results, setResults] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-    const [highlightedIndex, setHighlightedIndex] = useState(-1);
+export default function ICD10SearchInput({ diagnoses = [], onChange, version = '10' }) {
     const [addingRole, setAddingRole] = useState('principal');
-
-    const inputRef = useRef(null);
-    const dropdownRef = useRef(null);
-    const debouncedQuery = useDebounce(searchQuery, 300);
 
     // Determine next default role
     useEffect(() => {
@@ -46,51 +28,9 @@ export default function ICD10SearchInput({ diagnoses = [], onChange }) {
         }
     }, [diagnoses]);
 
-    // Fetch results on debounced query change
-    useEffect(() => {
-        if (debouncedQuery.length < 2) {
-            setResults([]);
-            setIsDropdownOpen(false);
-            return;
-        }
-
-        const fetchResults = async () => {
-            setIsLoading(true);
-            try {
-                const res = await fetch(`/api/icd10/search?q=${encodeURIComponent(debouncedQuery)}&limit=12`);
-                if (res.ok) {
-                    const data = await res.json();
-                    setResults(data);
-                    setIsDropdownOpen(data.length > 0);
-                    setHighlightedIndex(-1);
-                }
-            } catch (err) {
-                console.error('ICD-10 search error:', err);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchResults();
-    }, [debouncedQuery]);
-
-    // Close dropdown on outside click
-    useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target) &&
-                inputRef.current && !inputRef.current.contains(e.target)) {
-                setIsDropdownOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
     const handleSelect = useCallback((item) => {
-        // Check if already added
+        // Check if already added (this is mostly handled by disabledCodes now, but good as fallback)
         if (diagnoses.some(d => d.icd10_code === item.code)) {
-            setSearchQuery('');
-            setIsDropdownOpen(false);
             return;
         }
 
@@ -106,135 +46,54 @@ export default function ICD10SearchInput({ diagnoses = [], onChange }) {
         };
 
         onChange([...diagnoses, newDiagnosis]);
-        setSearchQuery('');
-        setResults([]);
-        setIsDropdownOpen(false);
-        inputRef.current?.focus();
     }, [diagnoses, addingRole, onChange]);
 
     const handleRemove = useCallback((index) => {
-        const updated = diagnoses.filter((_, i) => i !== index);
-        onChange(updated);
+        const newDx = [...diagnoses];
+        newDx.splice(index, 1);
+        onChange(newDx);
     }, [diagnoses, onChange]);
 
     const handleUpdateDiagnosis = useCallback((index, field, value) => {
-        const updated = [...diagnoses];
-        updated[index] = { ...updated[index], [field]: value };
-        onChange(updated);
+        const newDx = [...diagnoses];
+        newDx[index] = { ...newDx[index], [field]: value };
+        onChange(newDx);
     }, [diagnoses, onChange]);
-
-    const handleKeyDown = (e) => {
-        if (!isDropdownOpen || results.length === 0) return;
-
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            setHighlightedIndex(prev => Math.min(prev + 1, results.length - 1));
-        } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            setHighlightedIndex(prev => Math.max(prev - 1, 0));
-        } else if (e.key === 'Enter' && highlightedIndex >= 0) {
-            e.preventDefault();
-            handleSelect(results[highlightedIndex]);
-        } else if (e.key === 'Escape') {
-            setIsDropdownOpen(false);
-        }
-    };
 
     return (
         <div className="space-y-6">
-            {/* Search Input */}
-            <div className="relative">
-                <div className="flex items-center gap-3 mb-3">
-                    <h4 className="font-extrabold text-gray-800 text-lg">Diagnósticos CIE-10</h4>
-                    <span className="text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded-full">
-                        {diagnoses.length} agregado{diagnoses.length !== 1 ? 's' : ''}
-                    </span>
+            <div className="bg-white rounded-3xl p-6 border-2 border-gray-100 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-extrabold text-gray-800 text-lg flex items-center gap-2">
+                        Diagnósticos CIE-{version}
+                        <span className="text-xs font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-md">{diagnoses.length} agregados</span>
+                    </h3>
                 </div>
 
-                {/* Role selector for next addition */}
-                <div className="flex items-center gap-2 mb-3">
-                    <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Agregar como:</span>
-                    {Object.entries(ROLE_CONFIG).map(([key, config]) => (
+                {/* Role Selector Tabs */}
+                <div className="flex items-center gap-2 mb-4">
+                    <span className="text-xs font-bold text-gray-500 uppercase tracking-wider mr-2">AGREGAR COMO:</span>
+                    {Object.entries(ROLE_CONFIG).map(([k, v]) => (
                         <button
-                            key={key}
+                            key={k}
                             type="button"
-                            onClick={() => setAddingRole(key)}
-                            className={`px-3 py-1 rounded-full text-xs font-bold transition-all duration-200 border-2 ${
-                                addingRole === key 
-                                    ? `${config.bg} ${config.text} border-transparent shadow-md scale-105` 
-                                    : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
+                            onClick={() => setAddingRole(k)}
+                            className={`px-4 py-1.5 rounded-full text-xs font-extrabold transition-all duration-300 ${
+                                addingRole === k
+                                    ? `${v.bg} text-white shadow-md transform scale-105`
+                                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
                             }`}
                         >
-                            {config.label}
+                            {v.label}
                         </button>
                     ))}
                 </div>
 
-                <div className="relative">
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
-                        {isLoading ? (
-                            <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                            </svg>
-                        ) : (
-                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-                            </svg>
-                        )}
-                    </div>
-                    <input
-                        ref={inputRef}
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        onFocus={() => results.length > 0 && setIsDropdownOpen(true)}
-                        placeholder='Escriba código (ej: "E11") o texto (ej: "diabetes tipo 2")...'
-                        className="w-full pl-12 pr-4 py-4 bg-white border-2 border-gray-200 rounded-2xl text-gray-800 text-base font-medium focus:ring-4 focus:ring-primary/20 focus:border-primary outline-none transition-all duration-300 shadow-sm hover:border-gray-300"
-                        autoComplete="off"
-                    />
-                </div>
-
-                {/* Dropdown Results */}
-                {isDropdownOpen && results.length > 0 && (
-                    <div
-                        ref={dropdownRef}
-                        className="absolute z-50 w-full mt-2 bg-white rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.15)] border border-gray-100 max-h-[400px] overflow-y-auto"
-                        style={{ scrollbarWidth: 'thin' }}
-                    >
-                        {results.map((item, index) => {
-                            const isAlreadyAdded = diagnoses.some(d => d.icd10_code === item.code);
-                            return (
-                                <button
-                                    key={item.code}
-                                    type="button"
-                                    onClick={() => !isAlreadyAdded && handleSelect(item)}
-                                    className={`w-full text-left px-5 py-3.5 border-b border-gray-50 last:border-0 transition-all duration-150 flex items-start gap-4 ${
-                                        isAlreadyAdded 
-                                            ? 'opacity-40 cursor-not-allowed bg-gray-50' 
-                                            : highlightedIndex === index 
-                                                ? 'bg-primary/5 border-l-4 border-l-primary' 
-                                                : 'hover:bg-gray-50 cursor-pointer'
-                                    }`}
-                                >
-                                    <span className="inline-flex items-center justify-center min-w-[70px] px-2 py-1 bg-primary text-white text-xs font-mono font-extrabold rounded-lg shadow-sm">
-                                        {item.code}
-                                    </span>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-sm font-semibold text-gray-800 leading-snug">{item.description_es}</p>
-                                        <p className="text-[11px] text-gray-400 mt-0.5 truncate">
-                                            {item.chapter_title} → {item.block_title}
-                                        </p>
-                                    </div>
-                                    {isAlreadyAdded && (
-                                        <span className="text-xs font-bold text-gray-400 bg-gray-200 px-2 py-0.5 rounded-full whitespace-nowrap">Ya agregado</span>
-                                    )}
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
+                <ICDSearch 
+                    version={version}
+                    onSelect={handleSelect}
+                    disabledCodes={diagnoses.map(d => d.icd10_code)}
+                />
             </div>
 
             {/* Selected Diagnoses List */}
@@ -322,7 +181,7 @@ export default function ICD10SearchInput({ diagnoses = [], onChange }) {
             {diagnoses.length === 0 && (
                 <div className="text-center py-8 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
                     <span className="text-3xl block mb-2">🔍</span>
-                    <p className="text-gray-500 font-bold text-sm">Busque y seleccione al menos un diagnóstico CIE-10</p>
+                    <p className="text-gray-500 font-bold text-sm">Busque y seleccione al menos un diagnóstico CIE-{version}</p>
                     <p className="text-gray-400 text-xs mt-1">Escriba un código o una descripción médica para comenzar</p>
                 </div>
             )}

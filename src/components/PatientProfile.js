@@ -1,26 +1,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { GENDERS, INSURANCE_TYPES } from '@/lib/utils/constants';
+import { calculateAge, formatDate } from '@/lib/utils/helpers';
 import PharmacyTab from '@/components/ehr/PharmacyTab';
 import LabResultsTab from '@/components/ehr/LabResultsTab';
 import HospitalizationsTab from '@/components/ehr/HospitalizationsTab';
 import MentalHealthTab from '@/components/ehr/MentalHealthTab';
-
-function calculateAge(birthDate) {
-    if (!birthDate) return 'N/A';
-    const birth = new Date(birthDate);
-    const today = new Date();
-    let age = today.getFullYear() - birth.getFullYear();
-    const m = today.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-    return age;
-}
-
-function formatDate(dateStr) {
-    if (!dateStr) return 'N/A';
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('es-VE', { year: 'numeric', month: 'long', day: 'numeric' });
-}
 
 export default function PatientProfile({ patient, parent, records = [] }) {
     const [activeTab, setActiveTab] = useState('resumen');
@@ -88,11 +73,15 @@ export default function PatientProfile({ patient, parent, records = [] }) {
             </div>
 
             <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
-                <div className="flex overflow-x-auto bg-gray-50/80 backdrop-blur-md border-b border-gray-100 px-4 pt-4" style={{scrollbarWidth:'thin'}}>
+                <div className="flex overflow-x-auto bg-gray-50/80 backdrop-blur-md border-b border-gray-100 px-4 pt-4" style={{scrollbarWidth:'thin'}} role="tablist" aria-label="Secciones del perfil del paciente">
                     <div className="flex space-x-2 pb-2">
                         {tabs.map(tab => (
                             <button
                                 key={tab.id}
+                                role="tab"
+                                aria-selected={activeTab === tab.id}
+                                aria-controls={`tabpanel-${tab.id}`}
+                                id={`tab-${tab.id}`}
                                 onClick={() => setActiveTab(tab.id)}
                                 className={`
                                     relative px-5 py-3 rounded-xl font-bold text-sm whitespace-nowrap transition-all duration-300 flex items-center gap-2
@@ -102,7 +91,7 @@ export default function PatientProfile({ patient, parent, records = [] }) {
                                     }
                                 `}
                             >
-                                <span className="text-lg">{tab.icon}</span>
+                                <span className="text-lg" role="img" aria-hidden="true">{tab.icon}</span>
                                 {tab.label}
                                 {tab.num !== null && (
                                     <span className={`ml-1 px-2 py-0.5 rounded-full text-xs ${activeTab === tab.id ? 'bg-primary/10 text-primary' : 'bg-gray-200 text-gray-500'}`}>
@@ -416,10 +405,26 @@ export default function PatientProfile({ patient, parent, records = [] }) {
                         )}
                     </div>
 
-                    <div className={activeTab === 'farmacia' ? 'block' : 'hidden'}><PharmacyTab patientId={patient.id} /></div>
-                    <div className={activeTab === 'laboratorio' ? 'block' : 'hidden'}><LabResultsTab patientId={patient.id} /></div>
-                    <div className={activeTab === 'hospitalizaciones' ? 'block' : 'hidden'}><HospitalizationsTab patientId={patient.id} /></div>
-                    <div className={activeTab === 'salud_mental' ? 'block' : 'hidden'}><MentalHealthTab patientId={patient.id} /></div>
+                    {activeTab === 'farmacia' && (
+                        <div role="tabpanel" id="tabpanel-farmacia" aria-labelledby="tab-farmacia">
+                            <PharmacyTab patientId={patient.id} />
+                        </div>
+                    )}
+                    {activeTab === 'laboratorio' && (
+                        <div role="tabpanel" id="tabpanel-laboratorio" aria-labelledby="tab-laboratorio">
+                            <LabResultsTab patientId={patient.id} />
+                        </div>
+                    )}
+                    {activeTab === 'hospitalizaciones' && (
+                        <div role="tabpanel" id="tabpanel-hospitalizaciones" aria-labelledby="tab-hospitalizaciones">
+                            <HospitalizationsTab patientId={patient.id} />
+                        </div>
+                    )}
+                    {activeTab === 'salud_mental' && (
+                        <div role="tabpanel" id="tabpanel-salud_mental" aria-labelledby="tab-salud_mental">
+                            <MentalHealthTab patientId={patient.id} />
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

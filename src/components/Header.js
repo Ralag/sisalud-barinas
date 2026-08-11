@@ -60,12 +60,17 @@ export default function Header({ user, profile }) {
                         </div>
                     </div>
                     
-                    <form method="POST" action="/api/auth/logout" style={{display:'inline'}}>
-                        <button type="submit" className="btn btn-sm btn-secondary header-logout-btn">Salir</button>
-                    </form>
+                    <div className="flex items-center gap-3">
+                        <a href="/configuracion" className="btn btn-sm btn-ghost text-gray-500 hover:text-gray-800" title="Configuración">
+                            ⚙️
+                        </a>
+                        <form method="POST" action="/api/auth/logout" style={{display:'inline'}}>
+                            <button type="submit" className="btn btn-sm btn-secondary header-logout-btn">Salir</button>
+                        </form>
+                    </div>
                 </div>
                 
-                <button className="mobile-menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menú">
+                <button className="mobile-menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Menú de navegación">
                     <span className={`hamburger ${menuOpen ? 'hamburger--open' : ''}`}></span>
                 </button>
             </div>

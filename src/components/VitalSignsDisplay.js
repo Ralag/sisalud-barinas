@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { VITAL_RANGES } from '@/lib/utils/constants';
 
 function getVitalStatus(type, value) {
@@ -14,14 +15,14 @@ export default function VitalSignsDisplay({ vitals }) {
 
     const { blood_pressure_sys, blood_pressure_dia, heart_rate, temperature, weight, height, oxygen_sat } = vitals;
 
-    const cards = [
+    const cards = useMemo(() => [
         { key: 'blood_pressure', label: 'Presión Arterial', value: blood_pressure_sys && blood_pressure_dia ? `${blood_pressure_sys}/${blood_pressure_dia}` : null, unit: 'mmHg', icon: '🫀', statusType: 'blood_pressure_sys' },
         { key: 'heart_rate', label: 'Frec. Cardíaca', value: heart_rate, unit: 'bpm', icon: '❤️', statusType: 'heart_rate' },
         { key: 'temperature', label: 'Temperatura', value: temperature, unit: '°C', icon: '🌡️', statusType: 'temperature' },
         { key: 'weight', label: 'Peso', value: weight, unit: 'kg', icon: '⚖️', statusType: 'weight' },
         { key: 'height', label: 'Talla', value: height, unit: 'cm', icon: '📏', statusType: 'height' },
         { key: 'oxygen_sat', label: 'Saturación O₂', value: oxygen_sat, unit: '%', icon: '🫁', statusType: 'oxygen_sat' }
-    ];
+    ], [blood_pressure_sys, blood_pressure_dia, heart_rate, temperature, weight, height, oxygen_sat]);
 
     return (
         <div className="vitals-grid">

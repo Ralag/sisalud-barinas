@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { logger } from '@/lib/utils/logger';
+
+const supabase = createBrowserSupabaseClient();
 
 export default function PharmacyTab({ patientId }) {
-  const supabase = createBrowserSupabaseClient();
   const [activeSubTab, setActiveSubTab] = useState('prescripciones');
   const [loading, setLoading] = useState(true);
   
@@ -57,14 +59,14 @@ export default function PharmacyTab({ patientId }) {
         if (resVacc.data) setVaccinations(resVacc.data);
 
       } catch (error) {
-        console.error("Error fetching pharmacy data:", error);
+        logger.error("Error fetching pharmacy data:", error);
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [patientId, supabase]);
+  }, [patientId]);
 
   const getRouteBadgeColor = (route) => {
     const routeLower = (route || '').toLowerCase();
@@ -95,8 +97,8 @@ export default function PharmacyTab({ patientId }) {
       );
     }
 
-    const activePrescriptions = prescriptions.filter(p => p.is_active);
-    const inactivePrescriptions = prescriptions.filter(p => !p.is_active);
+    const activePrescriptions = useMemo(() => prescriptions.filter(p => p.is_active), [prescriptions]);
+    const inactivePrescriptions = useMemo(() => prescriptions.filter(p => !p.is_active), [prescriptions]);
 
     return (
       <div className="space-y-6">

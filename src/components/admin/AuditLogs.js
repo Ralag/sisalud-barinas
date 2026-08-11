@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { logger } from '@/lib/utils/logger';
+
+const supabase = createBrowserSupabaseClient();
 
 export default function AuditLogs() {
     const [logs, setLogs] = useState([]);
     const [loading, setLoading] = useState(true);
-    const supabase = createBrowserSupabaseClient();
 
     useEffect(() => {
         fetchLogs();
@@ -21,7 +23,7 @@ export default function AuditLogs() {
             if (error) throw error;
             setLogs(data || []);
         } catch (error) {
-            console.error('Error cargando logs:', error);
+            logger.error('Error cargando logs:', error);
         } finally {
             setLoading(false);
         }

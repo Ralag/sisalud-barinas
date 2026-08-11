@@ -28,6 +28,7 @@ export default function SearchBar({ initialValue = '', action = '/pacientes/busc
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 autoComplete="off"
+                aria-label="Buscar pacientes"
             />
             <button 
                 type="submit" 

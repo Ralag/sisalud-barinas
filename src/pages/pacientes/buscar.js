@@ -105,7 +105,7 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
                         };
                     }
                 } catch (e) {
-                    // Ignore error if exact match fails
+                    console.warn('[buscar] Error en búsqueda exacta por cédula:', e.message);
                 }
             }
         }

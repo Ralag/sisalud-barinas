@@ -1,5 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { logger } from '@/lib/utils/logger';
+
+const supabase = createBrowserSupabaseClient();
 
 const LabResultsTab = ({ patientId }) => {
   const [activeTab, setActiveTab] = useState('laboratorio');
@@ -10,8 +13,6 @@ const LabResultsTab = ({ patientId }) => {
     estudios: [],
     patologia: []
   });
-  
-  const supabase = createBrowserSupabaseClient();
 
   useEffect(() => {
     if (!patientId) return;
@@ -49,22 +50,24 @@ const LabResultsTab = ({ patientId }) => {
           setData(prev => ({ ...prev, patologia: res || [] }));
         }
       } catch (error) {
-        console.error("Error fetching data:", error);
+        logger.error("Error fetching data:", error);
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [patientId, activeTab, supabase, data]);
+  }, [patientId, activeTab, data]);
 
   // Group lab results by type
-  const groupedLabResults = data.laboratorio.reduce((acc, curr) => {
-    const type = curr.lab_type || 'Otros';
-    if (!acc[type]) acc[type] = [];
-    acc[type].push(curr);
-    return acc;
-  }, {});
+  const groupedLabResults = useMemo(() => {
+    return data.laboratorio.reduce((acc, curr) => {
+      const type = curr.lab_type || 'Otros';
+      if (!acc[type]) acc[type] = [];
+      acc[type].push(curr);
+      return acc;
+    }, {});
+  }, [data.laboratorio]);
 
   const renderLaboratorio = () => {
     if (loading && data.laboratorio.length === 0) return <div className="loading">Cargando resultados de laboratorio...</div>;

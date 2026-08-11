@@ -5,7 +5,7 @@ import { withAuth } from '@/lib/utils/withAuth';
 import * as patientService from '@/lib/services/patientService';
 import { ROLES } from '@/lib/utils/constants';
 
-export default function NuevaConsulta({ user, profile, patient, error }) {
+export default function NuevaConsulta({ user, profile, patient, centers, error }) {
     if (error) {
         return (
             <Layout user={user} profile={profile} title="Error - SISALUD">
@@ -50,7 +50,7 @@ export default function NuevaConsulta({ user, profile, patient, error }) {
                     </div>
                 </div>
 
-                <MedicalRecordForm patient={patient} profile={profile} />
+                <MedicalRecordForm patient={patient} profile={profile} centers={centers} />
             </div>
         </Layout>
     );
@@ -75,11 +75,18 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
     try {
         const patient = await patientService.searchByCedula(supabase, cedula);
         
+        const { data: centers } = await supabase
+            .from('health_centers')
+            .select('id, name, center_type, municipality')
+            .eq('is_active', true)
+            .order('name');
+
         return {
             props: {
                 user,
                 profile,
-                patient
+                patient,
+                centers: centers || []
             }
         };
     } catch (err) {
@@ -88,6 +95,7 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
                 user,
                 profile,
                 patient: null,
+                centers: [],
                 error: err.message
             }
         };

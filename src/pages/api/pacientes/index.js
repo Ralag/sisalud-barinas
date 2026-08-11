@@ -11,8 +11,31 @@ export const config = {
 export default apiHandler({
     GET: async (req, res, supabase) => {
         const { q, cedula, nombre } = req.query;
-        // Simple search placeholder if needed
-        return res.status(200).json([]);
+        
+        try {
+            let results = [];
+            if (cedula) {
+                const p = await patientService.searchByCedula(supabase, cedula);
+                if (p) results.push(p);
+            } else if (nombre) {
+                results = await patientService.searchByName(supabase, nombre);
+            } else if (q) {
+                // Try searching by cedula first, then name
+                const p = await patientService.searchByCedula(supabase, q);
+                if (p) {
+                    results.push(p);
+                } else {
+                    results = await patientService.searchByName(supabase, q);
+                }
+            } else {
+                // If no query, return recent patients (limit 20)
+                const { data } = await supabase.from('patients').select('*').order('created_at', { ascending: false }).limit(20);
+                results = data || [];
+            }
+            return res.status(200).json(results);
+        } catch (error) {
+            return res.status(500).json({ error: 'Error al buscar pacientes' });
+        }
     },
 
     POST: async (req, res, supabase, user, profile) => {

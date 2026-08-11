@@ -3,18 +3,9 @@ import Head from 'next/head';
 import Header from '@/components/Header';
 import { withAuth } from '@/lib/utils/withAuth';
 import ReferralCard from '@/components/seguimiento/ReferralCard';
+import { calculateAge } from '@/lib/utils/helpers';
 
-function calculateAge(birthDate) {
-    if (!birthDate) return 0;
-    const today = new Date();
-    const birth = new Date(birthDate);
-    let age = today.getFullYear() - birth.getFullYear();
-    const m = today.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-        age--;
-    }
-    return age;
-}
+
 
 export default function SeguimientoDashboard({ user, profile }) {
     const [activeTab, setActiveTab] = useState('received'); // received, sent, chronics
@@ -22,6 +13,7 @@ export default function SeguimientoDashboard({ user, profile }) {
     const [chronics, setChronics] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [actionError, setActionError] = useState(null);
 
     useEffect(() => {
         if (profile) {
@@ -62,8 +54,9 @@ export default function SeguimientoDashboard({ user, profile }) {
             
             // Refresh list
             fetchData();
+            setActionError(null);
         } catch (err) {
-            alert(err.message);
+            setActionError(err.message);
         }
     };
 
@@ -84,6 +77,16 @@ export default function SeguimientoDashboard({ user, profile }) {
                         Gestiona las referencias enviadas y recibidas, y monitorea a los pacientes crónicos del centro {profile.health_centers?.name}.
                     </p>
                 </div>
+
+                {actionError && (
+                    <div className="mb-6 bg-red-50 border-2 border-red-200 rounded-2xl p-5 flex items-start gap-3 animate-pulse">
+                        <span className="text-2xl">⚠️</span>
+                        <div>
+                            <h4 className="font-extrabold text-red-800">Error en la acción</h4>
+                            <p className="text-sm text-red-700">{actionError}</p>
+                        </div>
+                    </div>
+                )}
 
                 {/* Tabs */}
                 <div className="border-b border-gray-200 mb-6">

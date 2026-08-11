@@ -9,7 +9,7 @@ export default function AlertMessage({ type = 'info', message, onClose }) {
     };
     
     return (
-        <div className={`alert alert-${type} animate-slide-up`} role="alert">
+        <div className={`alert alert-${type} animate-slide-up`} role="alert" aria-live="polite">
             <span className="alert-icon">{icons[type]}</span>
             <span className="alert-message">{message}</span>
             {onClose && (

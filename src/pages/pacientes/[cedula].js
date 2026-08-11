@@ -7,6 +7,7 @@ import { withAuth } from '@/lib/utils/withAuth';
 import * as patientService from '@/lib/services/patientService';
 import * as medicalRecordService from '@/lib/services/medicalRecordService';
 import { ROLES } from '@/lib/utils/constants';
+import { logger } from '@/lib/utils/logger';
 
 export default function VerPaciente({ user, profile, patient, records, error }) {
     if (error) {
@@ -73,7 +74,7 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
                 reason: 'Consulta rutinaria de historia clínica'
             }]);
         } catch (auditErr) {
-            console.error("Error crítico de auditoría:", auditErr);
+            logger.error("Error crítico de auditoría:", auditErr);
             // El sistema debe continuar incluso si falla el log temporalmente, o 
             // dependiendo de reglas estrictas, podría bloquear el acceso. Asumimos continuar por resiliencia.
         }

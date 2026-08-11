@@ -13,7 +13,7 @@ const SEVERITY_CONFIG = {
 const inputClass = "w-full bg-white border border-gray-200 text-gray-800 text-sm rounded-xl focus:ring-4 focus:ring-primary/20 focus:border-primary block p-3.5 transition-all duration-300 outline-none hover:border-gray-300 shadow-sm";
 const labelClass = "block mb-2 text-xs font-bold text-gray-500 uppercase tracking-wider";
 
-export default function MedicalRecordForm({ patient, profile }) {
+export default function MedicalRecordForm({ patient, profile, centers = [] }) {
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState(null);
