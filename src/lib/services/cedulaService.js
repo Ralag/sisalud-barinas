@@ -3,7 +3,10 @@ export const CEDULA_MINOR_REGEX = /^[VE]\d{5,9}-\d{2}$/;
 
 export function sanitize(raw) {
     if (!raw) return null;
-    const cleaned = String(raw).toUpperCase().replace(/[\s\.]/g, '');
+    let cleaned = String(raw).toUpperCase().replace(/[\s\.-]/g, '');
+    if (/^\d+$/.test(cleaned)) {
+        cleaned = 'V' + cleaned;
+    }
     if (CEDULA_REGEX.test(cleaned) || CEDULA_MINOR_REGEX.test(cleaned)) {
         return cleaned;
     }

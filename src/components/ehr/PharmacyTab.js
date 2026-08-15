@@ -78,6 +78,9 @@ export default function PharmacyTab({ patientId }) {
     return 'bg-gray-100 text-gray-800 border-gray-200';
   };
 
+  const activePrescriptions = useMemo(() => prescriptions.filter(p => p.is_active), [prescriptions]);
+  const inactivePrescriptions = useMemo(() => prescriptions.filter(p => !p.is_active), [prescriptions]);
+
   if (loading) {
     return (
       <div className="flex justify-center items-center p-12">
@@ -96,9 +99,6 @@ export default function PharmacyTab({ patientId }) {
         </div>
       );
     }
-
-    const activePrescriptions = useMemo(() => prescriptions.filter(p => p.is_active), [prescriptions]);
-    const inactivePrescriptions = useMemo(() => prescriptions.filter(p => !p.is_active), [prescriptions]);
 
     return (
       <div className="space-y-6">

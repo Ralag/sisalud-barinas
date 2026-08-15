@@ -95,8 +95,20 @@ export default function EditarPaciente({ user, profile, patient, error, centers,
         surgeries: patient?.surgeries || '',
         implants: patient?.implants || '',
 
-        health_programs: patient?.health_programs || {},
-        sensitive_programs: patient?.sensitive_programs || {}
+        hp_caremt: patient?.health_programs?.caremt_enrolled || false,
+        hp_caremt_risk: patient?.health_programs?.caremt_risk || 'Bajo',
+        hp_maternal: patient?.health_programs?.maternal_enrolled || false,
+        hp_pregnancies: patient?.health_programs?.pregnancies || '0',
+        hp_last_menstruation: patient?.health_programs?.last_menstruation || '',
+        hp_contraceptive: patient?.health_programs?.contraceptive || 'Ninguno',
+        hp_oncology: patient?.health_programs?.oncology_enrolled || false,
+        hp_nutrition: patient?.health_programs?.nutrition_enrolled || false,
+
+        sp_mental_health: patient?.sensitive_programs?.mental_health_enrolled || false,
+        sp_mental_dx: patient?.sensitive_programs?.mental_health_dx || '',
+        sp_vih: patient?.sensitive_programs?.vih_enrolled || false,
+        sp_tb: patient?.sensitive_programs?.tb_enrolled || false,
+        sp_severe_disability: patient?.sensitive_programs?.severe_disability_enrolled || false
     });
 
     const handleInputChange = (e) => {

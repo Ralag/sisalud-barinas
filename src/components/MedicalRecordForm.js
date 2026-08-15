@@ -112,6 +112,7 @@ export default function MedicalRecordForm({ patient, profile, centers = [] }) {
             diagnosis_type: formData.diagnosis_type,
             diagnosis_severity: formData.diagnosis_severity,
             referral_required: formData.referral_required,
+            to_center_id: formData.referral_required ? formData.to_center_id : null,
             referral_specialty: formData.referral_required ? formData.referral_specialty : null,
             referral_urgency: formData.referral_required ? formData.referral_urgency : null,
             // Treatment

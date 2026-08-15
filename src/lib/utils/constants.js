@@ -35,6 +35,7 @@ export const ROLE_LABELS = {
 
 export const VITAL_RANGES = {
     blood_pressure_sys: { normal: [90, 120], warning: [121, 140], critical: [141, 250] },
+    blood_pressure_dia: { normal: [60, 80], warning: [50, 89], critical: [0, 250] },
     heart_rate: { normal: [60, 100], warning: [101, 120], critical: [121, 200] },
     temperature: { normal: [36.5, 37.5], warning: [37.6, 38.5], critical: [38.6, 42.0] },
     oxygen_sat: { normal: [95, 100], warning: [90, 94], critical: [0, 89] },

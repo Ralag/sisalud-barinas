@@ -14,34 +14,43 @@ const LabResultsTab = ({ patientId }) => {
     patologia: []
   });
 
+  const loadedTabs = React.useRef({
+    laboratorio: false,
+    imagenologia: false,
+    estudios: false,
+    patologia: false
+  });
+
   useEffect(() => {
     if (!patientId) return;
 
     const fetchData = async () => {
+      if (loadedTabs.current[activeTab]) return;
+
       setLoading(true);
       try {
-        if (activeTab === 'laboratorio' && data.laboratorio.length === 0) {
+        if (activeTab === 'laboratorio') {
           const { data: res } = await supabase
             .from('lab_results')
             .select('*')
             .eq('patient_id', patientId)
             .order('result_date', { ascending: false });
           setData(prev => ({ ...prev, laboratorio: res || [] }));
-        } else if (activeTab === 'imagenologia' && data.imagenologia.length === 0) {
+        } else if (activeTab === 'imagenologia') {
           const { data: res } = await supabase
             .from('imaging_reports')
             .select('*')
             .eq('patient_id', patientId)
             .order('study_date', { ascending: false });
           setData(prev => ({ ...prev, imagenologia: res || [] }));
-        } else if (activeTab === 'estudios' && data.estudios.length === 0) {
+        } else if (activeTab === 'estudios') {
           const { data: res } = await supabase
             .from('functional_studies')
             .select('*')
             .eq('patient_id', patientId)
             .order('study_date', { ascending: false });
           setData(prev => ({ ...prev, estudios: res || [] }));
-        } else if (activeTab === 'patologia' && data.patologia.length === 0) {
+        } else if (activeTab === 'patologia') {
           const { data: res } = await supabase
             .from('pathology_results')
             .select('*')
@@ -49,6 +58,7 @@ const LabResultsTab = ({ patientId }) => {
             .order('report_date', { ascending: false });
           setData(prev => ({ ...prev, patologia: res || [] }));
         }
+        loadedTabs.current[activeTab] = true;
       } catch (error) {
         logger.error("Error fetching data:", error);
       } finally {
@@ -57,7 +67,7 @@ const LabResultsTab = ({ patientId }) => {
     };
 
     fetchData();
-  }, [patientId, activeTab, data]);
+  }, [patientId, activeTab]);
 
   // Group lab results by type
   const groupedLabResults = useMemo(() => {
