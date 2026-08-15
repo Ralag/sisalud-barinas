@@ -82,10 +82,10 @@
 
 /* DESKTOP (1024px and up) */
 @media (min-width: 1024px) {
-  /* Offset content for fixed sidebar */
+  /* Offset content for fixed sidebar - commented out because no sidebar */
   .main-content {
-    margin-left: 240px;
-    max-width: calc(100% - 240px);
+    /* margin-left: 240px; */
+    /* max-width: calc(100% - 240px); */
     padding: 32px 48px;
   }
 
@@ -115,7 +115,7 @@
   }
 
   /* History Table: convert from mobile cards to actual table (if using markup that supports it) */
-  .history-item {
+  table .history-item {
     display: table-row;
     background: transparent;
     border: none;
@@ -139,7 +139,7 @@
 @media (min-width: 1440px) {
   .main-content {
     max-width: 1200px;
-    margin-left: calc(50% - 600px + 120px); /* Center in remaining space */
+    /* margin-left: calc(50% - 600px + 120px); Center in remaining space */
   }
 
   .card {

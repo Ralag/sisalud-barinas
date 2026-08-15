@@ -32,10 +32,14 @@ export default function ICDSearch({ onSelect, disabledCodes = [], placeholder, c
             return;
         }
 
+        const abortController = new AbortController();
+
         const fetchResults = async () => {
             setIsLoading(true);
             try {
-                const res = await fetch(`/api/icd/search?q=${encodeURIComponent(debouncedQuery)}&limit=30&v=${version}`);
+                const res = await fetch(`/api/icd/search?q=${encodeURIComponent(debouncedQuery)}&limit=30&v=${version}`, {
+                    signal: abortController.signal
+                });
                 if (res.ok) {
                     const data = await res.json();
                     setResults(data);
@@ -43,13 +47,22 @@ export default function ICDSearch({ onSelect, disabledCodes = [], placeholder, c
                     setHighlightedIndex(-1);
                 }
             } catch (err) {
-                logger.error(`ICD-${version} search error:`, err);
+                if (err.name !== 'AbortError') {
+                    logger.error(`ICD-${version} search error:`, err);
+                }
             } finally {
-                setIsLoading(false);
+                // Solo quitar loading si la petición no fue abortada
+                if (!abortController.signal.aborted) {
+                    setIsLoading(false);
+                }
             }
         };
 
         fetchResults();
+
+        return () => {
+            abortController.abort();
+        };
     }, [debouncedQuery, version]);
 
     // Close dropdown on outside click
@@ -129,7 +142,6 @@ export default function ICDSearch({ onSelect, disabledCodes = [], placeholder, c
         }
     };
 
-    let renderIndex = -1;
 
     return (
         <div className="relative w-full">
@@ -192,8 +204,7 @@ export default function ICDSearch({ onSelect, disabledCodes = [], placeholder, c
                                             
                                             <div className="pl-8 pr-2 pb-2">
                                                 {items.map((item) => {
-                                                    renderIndex++;
-                                                    const currentIndex = renderIndex;
+                                                    const currentIndex = flatNavList.indexOf(item);
                                                     const isDisabled = disabledCodes.includes(item.code);
                                                     
                                                     return (

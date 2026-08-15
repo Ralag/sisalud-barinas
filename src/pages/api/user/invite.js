@@ -2,13 +2,8 @@ import { createServerClient } from '@supabase/ssr';
 import { apiHandler } from '@/lib/utils/apiHandler';
 import { logger } from '@/lib/utils/logger';
 
-async function handler(req, res, user) {
-    if (req.method !== 'POST') {
-        res.setHeader('Allow', ['POST']);
-        return res.status(405).json({ message: `Method ${req.method} Not Allowed` });
-    }
-
-    if (user.role !== 'admin') {
+async function handler(req, res, supabase, user, profile) {
+    if (profile.role !== 'admin') {
         return res.status(403).json({ message: 'Forbidden: Requires admin role' });
     }
 
@@ -73,8 +68,8 @@ async function handler(req, res, user) {
              const { data, error } = await supabaseAdmin
                  .from('user_profiles')
                  .update({
-                     first_name,
-                     last_name,
+                     full_name: `${first_name} ${last_name}`,
+                     username: `${first_name.toLowerCase()}.${last_name.toLowerCase()}`,
                      cedula,
                      role,
                      health_center_id: health_center_id || null,
@@ -90,8 +85,8 @@ async function handler(req, res, user) {
                  .from('user_profiles')
                  .insert([{
                      id: newUserId,
-                     first_name,
-                     last_name,
+                     full_name: `${first_name} ${last_name}`,
+                     username: `${first_name.toLowerCase()}.${last_name.toLowerCase()}`,
                      cedula,
                      role,
                      health_center_id: health_center_id || null,
@@ -109,6 +104,20 @@ async function handler(req, res, user) {
             throw new Error(`Usuario creado en auth pero falló el perfil: ${profileError.message}`);
         }
 
+        // Insert into practitioner_roles
+        const { error: prError } = await supabaseAdmin
+            .from('practitioner_roles')
+            .insert([{
+                user_id: newUserId,
+                role: role,
+                health_center_id: health_center_id || null,
+                is_active: true
+            }]);
+            
+        if (prError) {
+             logger.error('Error creating practitioner role:', prError);
+        }
+
         return res.status(200).json(profileData);
     } catch (error) {
         logger.error('API Error inviting user:', error);
@@ -116,4 +125,4 @@ async function handler(req, res, user) {
     }
 }
 
-export default apiHandler(handler);
+export default apiHandler({ POST: handler });

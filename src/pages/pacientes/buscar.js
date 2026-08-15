@@ -92,7 +92,10 @@ export const getServerSideProps = withAuth(async (context, supabase, user, profi
         let results = [];
         
         if (isCedulaFormat) {
-            const sanitizedCedula = cedulaService.sanitize(cleanQuery);
+            let sanitizedCedula = cedulaService.sanitize(cleanQuery);
+            if (!sanitizedCedula && /^\d+$/.test(cleanQuery)) {
+                sanitizedCedula = cedulaService.sanitize('V' + cleanQuery);
+            }
             if (sanitizedCedula) {
                 try {
                     const exactMatch = await patientService.searchByCedula(supabase, sanitizedCedula);

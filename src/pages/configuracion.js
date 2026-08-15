@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { withAuth } from '@/lib/utils/withAuth';
-import Header from '@/components/Header';
+import Layout from '@/components/Layout';
 import { useTheme } from '@/lib/contexts/ThemeContext';
 import { logger } from '@/lib/utils/logger';
 
@@ -54,12 +54,7 @@ function Configuracion({ user, profile }) {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col">
-            <Head>
-                <title>Configuración | SISALUD</title>
-            </Head>
-
-            <Header user={user} profile={profile} />
+        <Layout user={user} profile={profile} title="Configuración | SISALUD">
 
             <main className="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 lg:p-8">
                 <div className="mb-8 flex items-center justify-between">
@@ -230,11 +225,11 @@ function Configuracion({ user, profile }) {
                     </div>
                 </div>
             </main>
-        </div>
+        </Layout>
     );
 }
 
-export const getServerSideProps = withAuth(async (ctx, { user, profile }) => {
+export const getServerSideProps = withAuth(async (ctx, supabase, user, profile) => {
     return {
         props: {
             user: user || null,

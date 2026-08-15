@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
-import Header from '@/components/Header';
+import Layout from '@/components/Layout';
 import { withAuth } from '@/lib/utils/withAuth';
 import ReferralCard from '@/components/seguimiento/ReferralCard';
 import { calculateAge } from '@/lib/utils/helpers';
@@ -63,12 +63,7 @@ export default function SeguimientoDashboard({ user, profile }) {
     if (!user || !profile) return null;
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <Head>
-                <title>Control y Seguimiento | SISALUD</title>
-            </Head>
-
-            <Header user={user} profile={profile} />
+        <Layout user={user} profile={profile} title="Control y Seguimiento | SISALUD">
 
             <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
                 <div className="mb-8">
@@ -170,7 +165,7 @@ export default function SeguimientoDashboard({ user, profile }) {
                                     <tbody className="bg-white divide-y divide-gray-200">
                                         {chronics.length === 0 ? (
                                             <tr>
-                                                <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
+                                                <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
                                                     No se encontraron pacientes crónicos asociados a este centro.
                                                 </td>
                                             </tr>
@@ -191,7 +186,7 @@ export default function SeguimientoDashboard({ user, profile }) {
                                                         <div className="flex flex-wrap gap-1">
                                                             {patient.chronic_conditions?.map((cond, idx) => (
                                                                 <span key={idx} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
-                                                                    {cond}
+                                                                    {typeof cond === 'object' ? `${cond.code} - ${cond.description_es || cond.description}` : String(cond)}
                                                                 </span>
                                                             ))}
                                                         </div>
@@ -232,7 +227,7 @@ export default function SeguimientoDashboard({ user, profile }) {
                     </div>
                 )}
             </main>
-        </div>
+        </Layout>
     );
 }
 

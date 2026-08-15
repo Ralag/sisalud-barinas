@@ -36,12 +36,18 @@ export default function Header({ user, profile }) {
                                     className="text-xs bg-gray-100 border border-gray-300 rounded px-1 py-0.5 text-gray-700 max-w-[150px] truncate"
                                     value={profile.active_cues || ''}
                                     onChange={async (e) => {
-                                        await fetch('/api/auth/set-cues', {
-                                            method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ cuesId: e.target.value })
-                                        });
-                                        window.location.reload();
+                                        try {
+                                            const res = await fetch('/api/auth/set-cues', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ cuesId: e.target.value })
+                                            });
+                                            if (res.ok) {
+                                                window.location.reload();
+                                            }
+                                        } catch (err) {
+                                            console.error("Error setting CUES:", err);
+                                        }
                                     }}
                                     title="Cambiar centro de salud activo"
                                 >
@@ -61,9 +67,9 @@ export default function Header({ user, profile }) {
                     </div>
                     
                     <div className="flex items-center gap-3">
-                        <a href="/configuracion" className="btn btn-sm btn-ghost text-gray-500 hover:text-gray-800" title="Configuración">
+                        <Link href="/configuracion" className="btn btn-sm btn-ghost text-gray-500 hover:text-gray-800" title="Configuración">
                             ⚙️
-                        </a>
+                        </Link>
                         <form method="POST" action="/api/auth/logout" style={{display:'inline'}}>
                             <button type="submit" className="btn btn-sm btn-secondary header-logout-btn">Salir</button>
                         </form>

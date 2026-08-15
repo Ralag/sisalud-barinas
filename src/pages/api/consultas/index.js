@@ -9,7 +9,8 @@ export const config = {
 
 export default apiHandler({
     POST: async (req, res, supabase, user, profile) => {
-        if (profile.role !== ROLES.MEDICO) {
+        const allowedRoles = ['medico_tratante', 'especialista', 'medico_jefe', 'admin'];
+        if (!allowedRoles.includes(profile.role)) {
             return res.status(403).json({ error: 'Solo los médicos pueden crear consultas' });
         }
 

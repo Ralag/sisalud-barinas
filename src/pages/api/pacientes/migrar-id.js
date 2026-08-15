@@ -22,7 +22,7 @@ export default apiHandler({
 
         const isForm = req.headers['content-type']?.includes('application/x-www-form-urlencoded');
         if (isForm) {
-            return res.redirect(303, `/pacientes/${migratedPatient.cedula}`);
+            return res.redirect(303, `/pacientes/${migratedPatient.data.cedula}`);
         }
 
         return res.status(200).json(migratedPatient);

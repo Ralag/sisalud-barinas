@@ -38,6 +38,12 @@ export default function AdminDashboard({ user, profile }) {
                     >
                         <span>👥</span> Pacientes
                     </button>
+                    <button 
+                        className={`tab-btn pb-2 px-4 font-bold flex items-center gap-2 ${activeTab === 'audit' ? 'border-b-2 border-primary text-primary' : 'text-secondary'}`}
+                        onClick={() => setActiveTab('audit')}
+                    >
+                        <span>🛡️</span> Auditoría
+                    </button>
                 </div>
 
                 <div className="tab-content mt-6">

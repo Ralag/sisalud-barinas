@@ -45,7 +45,7 @@ export default function PatientProfile({ patient, parent, records = [] }) {
                 <div className="relative z-10 p-8 md:p-10 backdrop-blur-sm bg-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                     <div className="flex items-center gap-6">
                         <div className="w-24 h-24 rounded-2xl bg-white/90 shadow-[0_8px_30px_rgb(0,0,0,0.12)] flex items-center justify-center text-4xl font-extrabold text-primary border-4 border-white/50 backdrop-blur-md transform transition-transform hover:scale-105">
-                            {patient.first_name.charAt(0)}{patient.last_name.charAt(0)}
+                            {patient.first_name?.charAt(0) || ''}{patient.last_name?.charAt(0) || ''}
                         </div>
                         <div>
                             <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-2 drop-shadow-md">
@@ -238,7 +238,7 @@ export default function PatientProfile({ patient, parent, records = [] }) {
                                     </div>
                                     <div className="space-y-1">
                                         <p className="text-[10px] font-extrabold text-primary uppercase tracking-widest">Centro de Salud Asignado</p>
-                                        <p className="text-lg font-bold text-gray-800">{patient.assigned_center_id || 'Libre Elección'}</p>
+                                        <p className="text-lg font-bold text-gray-800">{patient.health_centers?.name || patient.assigned_center_id || 'Libre Elección'}</p>
                                     </div>
                                 </div>
                             </div>
